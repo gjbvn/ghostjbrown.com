@@ -18,6 +18,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="preload" href="photos.json" as="fetch" crossorigin="anonymous">
+<link rel="preload" as="image" href="photos/thumb/city-jb220032.jpg">
+<link rel="preload" as="image" href="photos/thumb/city-jb220743.jpg">
+<link rel="preload" as="image" href="photos/thumb/city-jb221934.jpg">
 </head>
 <body data-section="" data-root="">
 <div class="wrap">
@@ -38,6 +42,7 @@
   </nav>
 
   <main>
+    <h2 class="sr-only">Selected photos</h2>
     <div id="gallery" class="gallery" aria-live="polite"></div>
     <section id="about-panel" class="about" hidden>
       <p>Photos of streets, people and things left outside. Mostly Vietnam, some on film. The oldest camera I use is from 1937. My cat is named Dr Bin Roy Mantis Toboggan.</p>

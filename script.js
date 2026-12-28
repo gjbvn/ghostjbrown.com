@@ -99,8 +99,10 @@
       img.alt = p.alt || p.caption || '';
       img.loading = i < 6 ? 'eager' : 'lazy';
       img.decoding = 'async';
+      // The first few show straight away; the rest fade in as they arrive.
+      if (i < 3) img.fetchPriority = 'high';
       img.addEventListener('load', function () { img.classList.add('loaded'); });
-      if (img.complete) img.classList.add('loaded');
+      if (i < 6 || img.complete) img.classList.add('loaded');
 
       btn.appendChild(img);
       btn.addEventListener('click', function () { open(i); });
@@ -147,6 +149,14 @@
   });
   document.addEventListener('keydown', function (e) {
     if (lightbox.hidden) return;
+    if (e.key === 'Tab') {
+      // Keep the keyboard inside the viewer while it is open.
+      var buttons = Array.prototype.slice.call(lightbox.querySelectorAll('button'));
+      var at = buttons.indexOf(document.activeElement);
+      e.preventDefault();
+      buttons[(at + (e.shiftKey ? buttons.length - 1 : 1)) % buttons.length].focus();
+      return;
+    }
     if (e.key === 'Escape') close();
     else if (e.key === 'ArrowLeft') step(-1);
     else if (e.key === 'ArrowRight') step(1);
