@@ -21,15 +21,26 @@
     return 3;
   }
 
-  function sectionFromHash() {
+  // Each section is its own page, so search engines can list it.
+  var page = document.body.dataset.section;
+  var root = document.body.dataset.root || '';
+
+  // Links shared before that used #city and so on.
+  function oldLink() {
     var h = location.hash.slice(1).toLowerCase();
-    if (h === 'all' || h === 'about' || SECTIONS.indexOf(h) !== -1) return h;
+    if (h !== 'all' && h !== 'about' && SECTIONS.indexOf(h) === -1) return false;
+    location.replace((root || './') + h + '/');
+    return true;
+  }
+
+  function currentSection() {
+    if (page) return page;
     // The home page is the hand-picked set, or everything until there is one.
     return photos.some(function (p) { return p.pick; }) ? 'selected' : 'all';
   }
 
   function render() {
-    var section = sectionFromHash();
+    var section = currentSection();
     tabs.forEach(function (a) {
       if (a.dataset.section === section) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
@@ -82,7 +93,7 @@
       btn.style.aspectRatio = p.w + ' / ' + p.h;
 
       var img = document.createElement('img');
-      img.src = p.thumb;
+      img.src = root + p.thumb;
       img.width = p.w;
       img.height = p.h;
       img.alt = p.alt || p.caption || '';
@@ -100,13 +111,13 @@
   // Lightbox
   function show() {
     var p = current[index];
-    lbImg.src = p.full;
+    lbImg.src = root + p.full;
     lbImg.alt = p.alt || p.caption || '';
     lbCount.textContent = (p.caption ? p.caption + '  ·  ' : '') + (index + 1) + ' / ' + current.length;
     // Preload neighbours
     [index - 1, index + 1].forEach(function (k) {
       var q = current[(k + current.length) % current.length];
-      if (q) { var im = new Image(); im.src = q.full; }
+      if (q) { var im = new Image(); im.src = root + q.full; }
     });
   }
   function open(i) {
@@ -157,12 +168,11 @@
     var n = columnCount();
     if (n !== lastCols) { lastCols = n; render(); }
   });
-  window.addEventListener('hashchange', function () {
-    render();
-    if (!lightbox.hidden) close();
-  });
+  window.addEventListener('hashchange', oldLink);
 
-  fetch('photos.json')
+  if (!page && oldLink()) return;
+
+  fetch(root + 'photos.json')
     .then(function (r) { return r.json(); })
     .then(function (data) { photos = data; lastCols = columnCount(); render(); })
     .catch(function () { photos = []; render(); });
