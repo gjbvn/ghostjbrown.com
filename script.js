@@ -22,9 +22,10 @@
   }
 
   function sectionFromHash() {
-    var h = (location.hash || '#all').slice(1).toLowerCase();
-    if (h === 'about' || SECTIONS.indexOf(h) !== -1) return h;
-    return 'all';
+    var h = location.hash.slice(1).toLowerCase();
+    if (h === 'all' || h === 'about' || SECTIONS.indexOf(h) !== -1) return h;
+    // The home page is the hand-picked set, or everything until there is one.
+    return photos.some(function (p) { return p.pick; }) ? 'selected' : 'all';
   }
 
   function render() {
@@ -33,6 +34,8 @@
       if (a.dataset.section === section) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
+
+    document.querySelector('[data-section="selected"]').hidden = !photos.some(function (p) { return p.pick; });
 
     if (section === 'about') {
       gallery.hidden = true;
@@ -43,7 +46,9 @@
     gallery.hidden = false;
 
     // In "All", a photo that sits in two sections (e.g. Film and City) shows once.
-    current = section === 'all'
+    current = section === 'selected'
+      ? photos.filter(function (p) { return p.pick; }).sort(function (a, b) { return a.pick - b.pick; })
+      : section === 'all'
       ? photos.filter(function (p) { return !p.also; })
       : photos.filter(function (p) { return p.section === section; });
     gallery.innerHTML = '';
@@ -80,7 +85,7 @@
       img.src = p.thumb;
       img.width = p.w;
       img.height = p.h;
-      img.alt = p.alt || '';
+      img.alt = p.alt || p.caption || '';
       img.loading = i < 6 ? 'eager' : 'lazy';
       img.decoding = 'async';
       img.addEventListener('load', function () { img.classList.add('loaded'); });
@@ -96,8 +101,8 @@
   function show() {
     var p = current[index];
     lbImg.src = p.full;
-    lbImg.alt = p.alt || '';
-    lbCount.textContent = (index + 1) + ' / ' + current.length;
+    lbImg.alt = p.alt || p.caption || '';
+    lbCount.textContent = (p.caption ? p.caption + '  ·  ' : '') + (index + 1) + ' / ' + current.length;
     // Preload neighbours
     [index - 1, index + 1].forEach(function (k) {
       var q = current[(k + current.length) % current.length];

@@ -76,6 +76,7 @@ a:hover { color: var(--ink); }
   gap: var(--gap);
   align-items: flex-start;
 }
+.gallery[hidden] { display: none; }
 .gallery .col {
   flex: 1 1 0;
   min-width: 0;
@@ -110,6 +111,9 @@ a:hover { color: var(--ink); }
   line-height: 1.65;
 }
 .about a { color: var(--ink); border-bottom: 1px solid #bbbbbb; }
+
+.about h2 { margin: 40px 0 8px; font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.2; }
+.about p { margin: 0 0 16px; }
 
 /* Footer */
 .footer {
@@ -148,7 +152,7 @@ a:hover { color: var(--ink); }
   max-height: calc(100vh - 110px);
   object-fit: contain;
 }
-.lb-figure figcaption { font-size: 13px; color: var(--muted); letter-spacing: 0.06em; }
+.lb-figure figcaption { text-align: center; line-height: 1.5; font-size: 13px; color: var(--muted); letter-spacing: 0.06em; }
 .lb-btn {
   position: absolute;
   width: 48px;
