@@ -2,6 +2,7 @@
   var SECTIONS = ['city', 'people', 'rural', 'abstract', 'film'];
   var gallery = document.getElementById('gallery');
   var about = document.getElementById('about-panel');
+  var prints = document.getElementById('prints-panel');
   var tabs = document.querySelectorAll('.sections a');
   var lightbox = document.getElementById('lightbox');
   var lbImg = document.getElementById('lb-img');
@@ -28,7 +29,7 @@
   // Links shared before that used #city and so on.
   function oldLink() {
     var h = location.hash.slice(1).toLowerCase();
-    if (h !== 'all' && h !== 'about' && SECTIONS.indexOf(h) === -1) return false;
+    if (h !== 'all' && h !== 'about' && h !== 'prints' && SECTIONS.indexOf(h) === -1) return false;
     location.replace((root || './') + h + '/');
     return true;
   }
@@ -48,12 +49,12 @@
 
     document.querySelector('[data-section="selected"]').hidden = !photos.some(function (p) { return p.pick; });
 
-    if (section === 'about') {
+    about.hidden = section !== 'about';
+    prints.hidden = section !== 'prints';
+    if (section === 'about' || section === 'prints') {
       gallery.hidden = true;
-      about.hidden = false;
       return;
     }
-    about.hidden = true;
     gallery.hidden = false;
 
     // In "All", a photo that sits in two sections (e.g. Film and City) shows once.
